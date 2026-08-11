@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>durable — workflow dashboard</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">durable</span>
+    <span class="brand-sub">workflow engine</span>
+  </div>
+  <div class="conn" id="conn">
+    <span class="dot" id="connDot"></span>
+    <span id="connLabel">connecting…</span>
+  </div>
+  <button class="btn btn-primary" id="newOrderBtn">+ New order</button>
+</header>
+
+<section class="stats" id="stats">
+  <div class="stat" data-status="ALL">
+    <span class="stat-value" id="statAll">0</span>
+    <span class="stat-label">Total</span>
+  </div>
+  <div class="stat" data-status="RUNNING">
+    <span class="stat-value" id="statRunning">0</span>
+    <span class="stat-label">Running</span>
+  </div>
+  <div class="stat" data-status="COMPLETED">
+    <span class="stat-value" id="statCompleted">0</span>
+    <span class="stat-label">Completed</span>
+  </div>
+  <div class="stat" data-status="FAILED">
+    <span class="stat-value" id="statFailed">0</span>
+    <span class="stat-label">Failed</span>
+  </div>
+</section>
+
+<main class="layout">
+  <section class="panel list-panel">
+    <div class="panel-head">
+      <h2>Instances</h2>
+      <div class="filters" id="filters">
+        <button class="chip active" data-filter="ALL">All</button>
+        <button class="chip" data-filter="RUNNING">Running</button>
+        <button class="chip" data-filter="COMPLETED">Completed</button>
+        <button class="chip" data-filter="FAILED">Failed</button>
+      </div>
+    </div>
+    <div class="list" id="list">
+      <p class="empty" id="listEmpty">No instances yet — start one to see it here.</p>
+    </div>
+  </section>
+
+  <section class="panel detail-panel" id="detailPanel">
+    <div class="detail-empty" id="detailEmpty">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="4" width="18" height="14" rx="2"/>
+        <path d="M3 9h18" stroke-dasharray="2 2"/>
+        <circle cx="7" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+      </svg>
+      <p>Select an instance to inspect its state and event timeline.</p>
+    </div>
+    <div class="detail-content" id="detailContent" hidden>
+      <div class="detail-head">
+        <div>
+          <h2 id="detailId">—</h2>
+          <span class="badge" id="detailStatus">—</span>
+        </div>
+        <button class="btn btn-ghost" id="signalBtn">Send shipment confirmed</button>
+      </div>
+
+      <div class="kv-grid">
+        <div><span class="kv-label">Workflow</span><span id="detailWorkflow">—</span></div>
+        <div><span class="kv-label">Created</span><span id="detailCreated">—</span></div>
+        <div><span class="kv-label">Updated</span><span id="detailUpdated">—</span></div>
+        <div><span class="kv-label">Events</span><span id="detailEventCount">—</span></div>
+      </div>
+
+      <div class="io-grid">
+        <div>
+          <h3>Input</h3>
+          <pre class="json-block" id="detailInput">—</pre>
+        </div>
+        <div>
+          <h3>Result</h3>
+          <pre class="json-block" id="detailResult">—</pre>
+        </div>
+      </div>
+
+      <div id="detailErrorWrap" hidden>
+        <h3>Error</h3>
+        <pre class="json-block error" id="detailError">—</pre>
+      </div>
+
+      <h3>Timeline</h3>
+      <ol class="timeline" id="timeline"></ol>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="newOrderBackdrop" hidden>
+  <form class="modal" id="newOrderForm">
+    <h2>New order</h2>
+    <label>Customer ID
+      <input type="text" name="customer_id" value="cust-web" required>
+    </label>
+    <label>Amount
+      <input type="number" name="amount" value="250" min="0.01" step="0.01" required>
+    </label>
+    <label>SKU
+      <input type="text" name="sku" value="kbd-01" required>
+    </label>
+    <label>Quantity
+      <input type="number" name="qty" value="1" min="1" step="1" required>
+    </label>
+    <p class="hint">Amount &gt; 5000 triggers fraud-block. Payment always fails once, then
+      retries automatically. Ships within 1.5s of confirming, or the saga
+      compensates on timeout.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="newOrderCancel">Cancel</button>
+      <button type="submit" class="btn btn-primary">Start workflow</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
